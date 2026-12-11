@@ -17,7 +17,8 @@
 - `docs/demo-apps.json` — 截圖用示範清單。
 
 ### 驗證結果
-- 雲端容器沒有 Swift 與 Docker，核心測試與 Mac 編譯交給 GitHub Actions（結果見下一段補記）。
+- GitHub Actions run 48784980503：Linux 核心測試 12 項全過；Mac 編譯、打包 .dmg、4 張截圖成功（含從網路讀正式清單與圖示）。
+- 截圖發現視窗頂端標題列區域背景沒填滿，v0.1.0.002 修正。
 
 ### 尚未完成／未驗證
 - 尚未在真實 Mac 上實際下載安裝（目前 leohub-releases 還沒有任何 .dmg）。

@@ -12,7 +12,8 @@ struct MainWindow: View {
             Rectangle().fill(Theme.line).frame(width: 1)
             ContentArea()
         }
-        .background(Theme.window)
+        .background(Theme.window.ignoresSafeArea())
+        .ignoresSafeArea(.container, edges: .top)
         .overlay {
             if let app = model.app(id: model.detailAppID) {
                 DetailOverlay(app: app)
@@ -76,7 +77,7 @@ private struct Sidebar: View {
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.55)))
             .padding(12)
         }
-        .background(Theme.sidebar)
+        .background(Theme.sidebar.ignoresSafeArea())
     }
 
     private var lastCheckedText: String {
