@@ -14,7 +14,8 @@
 - `App/HubModel.swift`、`App/MainWindow.swift`、`App/LeoHubApp.swift`、`.github/workflows/build.yml`
 
 ### 驗證結果
-- 見 GitHub Actions（下一段補記）。
+- GitHub Actions run 48788304656：Linux 核心測試 17 項全過；Mac 編譯成功，6 張截圖（含兌換碼頁、使用條款）。
+- 發現 .dmg 沒有上傳成功（截圖分支步驟清空了工作目錄），v0.2.0.003 把上傳移到前面。
 
 ### 尚未完成／未驗證
 - 沒有真正的兌換碼（私鑰只在使用者手上），雲端只能用假簽章測試格式；真實兌換要在 Mac 上測。
