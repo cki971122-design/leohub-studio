@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import HubCore
 
 /// 「兌換碼」頁面。
@@ -16,7 +17,7 @@ struct LicenseView: View {
                         Image(systemName: "key.fill").foregroundStyle(Theme.gold)
                         Text("輸入兌換碼").font(.system(size: 16, weight: .bold, design: .rounded)).foregroundStyle(Theme.ink)
                     }
-                    Text("輸入一次，所有適用的作品都會自動解鎖 Max 版。兌換碼只存在這台 Mac，不會上傳。")
+                    Text("輸入一次，所有適用的作品都能使用；Max 兌換碼還會解鎖 Max 版。兌換碼只存在這台 Mac，不會上傳。")
                         .font(.system(size: 13, design: .rounded)).foregroundStyle(Theme.inkSoft)
                     HStack(spacing: 10) {
                         TextField("LCRAFT-XXXXX-XXXXX-…", text: $input)
@@ -45,7 +46,7 @@ struct LicenseView: View {
                     Text("已加入的兌換碼").font(.system(size: 13, weight: .bold, design: .rounded)).foregroundStyle(Theme.brown)
                     let entries = center.entries
                     if entries.isEmpty {
-                        Text("還沒有兌換碼。沒有兌換碼也可以免費使用所有作品的普通版。")
+                        Text("還沒有兌換碼。目前只開放給取得授權的使用者。")
                             .font(.system(size: 13, design: .rounded)).foregroundStyle(Theme.inkSoft)
                             .padding(.vertical, 6)
                     } else {
@@ -63,10 +64,12 @@ struct LicenseView: View {
                                 Text(app.name).font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundStyle(Theme.ink)
                                 Spacer()
                                 if let p = center.activePayload(for: app.id) {
-                                    MaxTag()
+                                    if p.t == "max" { MaxTag() } else {
+                                        Text("普通版").font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(Theme.ink)
+                                    }
                                     Text(p.exp.map { "到 \($0)" } ?? "永久").font(.system(size: 12, design: .rounded)).foregroundStyle(Theme.inkSoft)
                                 } else {
-                                    Text("普通版").font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(Theme.inkSoft)
+                                    Text("尚未授權").font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(Theme.danger)
                                 }
                             }
                             .padding(.horizontal, 14).padding(.vertical, 8)
@@ -121,7 +124,7 @@ private struct LicenseRow: View {
     }
     private var title: String {
         guard let p = entry.state.payload else { return "無效的兌換碼" }
-        return "\(LicenseProducts.displayName(p.p)) Max"
+        return "\(LicenseProducts.displayName(p.p)) \(LicenseProducts.tierName(p.t))"
     }
     private var detail: String {
         switch entry.state {
@@ -129,7 +132,7 @@ private struct LicenseRow: View {
             var s = p.exp.map { "有效到 \($0)" } ?? "永久有效"
             if let n = p.n, !n.isEmpty { s += " · \(n)" }
             return s
-        case .expired(let p): return "已在 \(p.exp ?? "") 到期，作品已回到普通版"
+        case .expired(let p): return "已在 \(p.exp ?? "") 到期"
         case .invalid(let why): return why
         }
     }
@@ -149,5 +152,56 @@ struct MaxTag: View {
             .foregroundStyle(Theme.ink)
             .padding(.horizontal, 7).padding(.vertical, 2)
             .background(Capsule().fill(LinearGradient(colors: [Theme.gold, Color(red: 0.96, green: 0.78, blue: 0.35)], startPoint: .leading, endPoint: .trailing)))
+    }
+}
+
+/// 沒有任何有效授權碼時擋住整個視窗（目前只開放給取得授權的使用者）。
+struct AuthGate: View {
+    @Environment(HubModel.self) private var model
+    @State private var input = ""
+
+    var body: some View {
+        let center = model.licenses
+        ZStack {
+            Color.black.opacity(0.35).ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 14) {
+                    Image("BrandIcon").resizable().frame(width: 52, height: 52)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("請輸入授權碼").font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(Theme.ink)
+                        Text("LeoHub Studio 目前只開放給取得授權的使用者。").font(.system(size: 13, design: .rounded)).foregroundStyle(Theme.inkSoft)
+                    }
+                }
+                Text("請輸入你拿到的授權碼（LCRAFT- 開頭）。輸入一次後，LeoHub Studio 和適用的作品都可以使用。")
+                    .font(.system(size: 13, design: .rounded)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                TextField("LCRAFT-XXXXX-XXXXX-…", text: $input)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 14, design: .monospaced))
+                    .padding(.horizontal, 12).padding(.vertical, 9)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.line))
+                    .onSubmit(submit)
+                if let msg = center.message, center.messageIsError {
+                    Label(msg, systemImage: "exclamationmark.circle.fill")
+                        .font(.system(size: 12.5, design: .rounded)).foregroundStyle(Theme.danger)
+                }
+                HStack {
+                    Button("結束") { NSApp.terminate(nil) }.buttonStyle(SecondaryButtonStyle())
+                    Spacer()
+                    Button("開始使用", action: submit)
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .padding(26)
+            .frame(width: 520)
+            .background(Theme.window)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .shadow(color: .black.opacity(0.25), radius: 30, y: 10)
+        }
+    }
+
+    private func submit() {
+        if model.licenses.redeem(input) { input = "" }
     }
 }

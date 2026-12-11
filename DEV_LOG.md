@@ -1,5 +1,22 @@
 # DEV LOG
 
+## 2026-12-11 — Session 03：沒有授權碼不能使用（0.3.0）
+
+### 改動摘要
+使用者要求先禁止未授權的人使用（並已把 leohub-releases 改成私人）。LCRAFT 新增 `t: "use"`（普通版使用授權）。
+LeoHub：同意條款後，如果沒有任何有效的授權碼（use 或 max），整個視窗被 AuthGate 擋住，只能輸入或結束。卡片的 Max 標籤只在 Max 碼時出現；兌換碼頁顯示「Max／普通版／尚未授權」。截圖模式不擋（除非 --show-auth）。
+LeDeo 0.9.1、LeSten 0.1.1 也改成沒有授權碼就擋住（各自的 claude/project-thread-k72kmw 分支）。產生器新增「種類」。
+
+### 修改檔案
+- `Sources/HubCore/LicenseCode.swift`、`Tests/HubCoreTests/LicenseTests.swift`
+- `App/LicenseCenter.swift`、`App/LicenseView.swift`、`App/MainWindow.swift`、`project.yml`、`.github/workflows/build.yml`
+
+### 驗證結果
+- 見 GitHub Actions。
+
+### 尚未完成／未驗證
+- leohub-releases 目前是私人倉庫，啟動器拿不到清單；改回公開後才能下載。
+
 ## 2026-12-11 — Session 02：第 2 階段兌換碼中心＋使用條款
 
 ### 改動摘要

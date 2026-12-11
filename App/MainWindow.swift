@@ -23,6 +23,8 @@ struct MainWindow: View {
         .overlay {
             if model.needsTermsAcceptance {
                 TermsGate { model.acceptTerms() }
+            } else if LicenseCenter.authRequired && !model.licenses.isAuthorized {
+                AuthGate()
             }
         }
         .animation(.easeOut(duration: 0.18), value: model.detailAppID)
@@ -305,7 +307,7 @@ struct AppCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(app.name).font(.system(size: 19, weight: .bold, design: .rounded)).foregroundStyle(Theme.ink)
-                    if model.licenses.activePayload(for: app.id) != nil { MaxTag() }
+                    if model.licenses.maxPayload(for: app.id) != nil { MaxTag() }
                     Text(app.category)
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .foregroundStyle(accent)

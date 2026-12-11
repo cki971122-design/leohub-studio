@@ -5,8 +5,8 @@ import Testing
 @Suite("兌換碼中心")
 struct LicenseTests {
     /// 用假簽章（64 個 0x01）做兌換碼，配合可控制結果的 verify 測試。
-    func code(product: String, exp: String?, id: String = "0a1b2c3d") -> String {
-        let json = #"{"v":1,"p":"\#(product)","t":"max","exp":\#(exp.map { "\"\($0)\"" } ?? "null"),"id":"\#(id)"}"#
+    func code(product: String, exp: String?, id: String = "0a1b2c3d", tier: String = "max") -> String {
+        let json = #"{"v":1,"p":"\#(product)","t":"\#(tier)","exp":\#(exp.map { "\"\($0)\"" } ?? "null"),"id":"\#(id)"}"#
         return LicenseCode.make(payload: Data(json.utf8), signature: Data(repeating: 1, count: 64))
     }
     let tz = TimeZone(identifier: "Asia/Taipei")!
@@ -35,6 +35,12 @@ struct LicenseTests {
         let messy = c.lowercased().replacingOccurrences(of: "-", with: " ")
         #expect(LicenseInspector.inspect(messy) { _, _ in true }.payload?.p == "lesten")
         #expect(LicenseInspector.normalize(messy) == LicenseInspector.normalize(c))
+    }
+
+    @Test func tiers() {
+        #expect(LicenseInspector.inspect(code(product: "all", exp: nil, tier: "use")) { _, _ in true }.payload?.t == "use")
+        if case .invalid = LicenseInspector.inspect(code(product: "all", exp: nil, tier: "pro")) { _, _ in true } {} else { Issue.record("未知等級應無效") }
+        #expect(LicenseProducts.tierName("use") == "使用授權")
     }
 
     @Test func coverage() throws {

@@ -82,7 +82,7 @@ public enum LicenseCode {
         let (payload, sig) = try split(code)
         guard verify(sig, payload) else { throw LicenseError.badSignature }
         guard let p = try? JSONDecoder().decode(LicensePayload.self, from: payload) else { throw LicenseError.malformed }
-        guard p.v == 1, p.t == "max" else { throw LicenseError.unsupportedVersion }
+        guard p.v == 1, p.t == "max" || p.t == "use" else { throw LicenseError.unsupportedVersion }
         guard p.p == product || p.p == "all" else { throw LicenseError.wrongProduct(p.p) }
         if let end = p.expiryDate(timeZone: timeZone), now >= end { throw LicenseError.expired(p.exp ?? "") }
         return p
@@ -131,6 +131,9 @@ public enum LicenseProducts {
         }
     }
 
+    /// 等級名稱。
+    public static func tierName(_ t: String) -> String { t == "max" ? "Max" : "使用授權" }
+
     /// 這組兌換碼能不能用在某個作品。
     public static func covers(_ payload: LicensePayload, productID: String) -> Bool {
         payload.p == "all" || payload.p == productID
@@ -173,7 +176,7 @@ public enum LicenseInspector {
             let (data, sig) = try LicenseCode.split(code)
             guard verify(sig, data) else { throw LicenseError.badSignature }
             guard let p = try? JSONDecoder().decode(LicensePayload.self, from: data) else { throw LicenseError.malformed }
-            guard p.v == 1, p.t == "max" else { throw LicenseError.unsupportedVersion }
+            guard p.v == 1, p.t == "max" || p.t == "use" else { throw LicenseError.unsupportedVersion }
             payload = p
         } catch {
             return .invalid((error as? LocalizedError)?.errorDescription ?? "兌換碼無效。")

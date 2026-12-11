@@ -47,7 +47,8 @@ jobs:
                       "3-已安裝空白|--catalog=$PWD/docs/demo-apps.json --tab=installed" \
                       "4-兌換碼|--catalog=$PWD/docs/demo-apps.json --tab=licenses" \
                       "5-使用條款|--catalog=$PWD/docs/demo-apps.json --show-terms" \
-                      "6-正式清單|"; do
+                      "6-授權碼|--catalog=$PWD/docs/demo-apps.json --show-auth" \
+                      "7-正式清單|"; do
             name="${spec%%|*}"; args="${spec#*|}"
             open -n -W "$APP" --args $args --snapshot="$PWD/shots/$name.png" &
             pid=$!

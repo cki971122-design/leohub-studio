@@ -58,13 +58,26 @@ final class LicenseCenter {
 
     var activeCount: Int { entries.filter { if case .active = $0.state { return true }; return false }.count }
 
-    /// 適用於某個作品、目前有效的兌換碼。
+    /// 適用於某個作品、目前有效的授權（Max 優先，其次普通版使用授權）。
     func activePayload(for productID: String) -> LicensePayload? {
+        var use: LicensePayload?
         for e in entries {
-            if case .active(let p) = e.state, LicenseProducts.covers(p, productID: productID) { return p }
+            guard case .active(let p) = e.state, LicenseProducts.covers(p, productID: productID) else { continue }
+            if p.t == "max" { return p }
+            if use == nil { use = p }
         }
-        return nil
+        return use
     }
+
+    /// 適用於某個作品的 Max（沒有就是 nil）。
+    func maxPayload(for productID: String) -> LicensePayload? {
+        activePayload(for: productID).flatMap { $0.t == "max" ? $0 : nil }
+    }
+
+    /// 有任何一組有效的授權碼才能使用 LeoHub Studio。
+    var isAuthorized: Bool { activeCount > 0 }
+    /// 是否要求授權碼。截圖模式（會自動結束）不要求，除非指定 --show-auth。
+    static let authRequired = LaunchArgs.value("--snapshot") == nil || CommandLine.arguments.contains("--show-auth")
 
     @discardableResult
     func redeem(_ input: String) -> Bool {
@@ -86,7 +99,8 @@ final class LicenseCenter {
                 return fail("無法儲存兌換碼：\(error.localizedDescription)")
             }
             let until = p.exp.map { "，有效到 \($0)" } ?? "（永久）"
-            message = "已解鎖「\(LicenseProducts.displayName(p.p))」的 Max\(until)。已經開著的作品，請關掉再重新開啟。"
+            let what = p.t == "max" ? "已解鎖「\(LicenseProducts.displayName(p.p))」的 Max" : "已取得「\(LicenseProducts.displayName(p.p))」的使用授權"
+            message = "\(what)\(until)。已經開著的作品，請關掉再重新開啟。"
             messageIsError = false
             return true
         }
