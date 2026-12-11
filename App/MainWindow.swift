@@ -20,6 +20,11 @@ struct MainWindow: View {
                     .transition(.opacity)
             }
         }
+        .overlay {
+            if model.needsTermsAcceptance {
+                TermsGate { model.acceptTerms() }
+            }
+        }
         .animation(.easeOut(duration: 0.18), value: model.detailAppID)
         .alert(item: $model.alert) { a in
             if let confirm = a.confirmTitle, let action = a.onConfirm {
@@ -104,7 +109,7 @@ private struct SidebarRow: View {
                     .frame(width: 22)
                 Text(item.title).font(.system(size: 14, weight: selected ? .semibold : .medium, design: .rounded))
                 Spacer()
-                if count > 0 && item != .library {
+                if count > 0 && item != .library && item != .licenses {
                     Text("\(count)")
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundStyle(item == .updates ? Theme.ink : Theme.inkSoft)
@@ -137,7 +142,9 @@ private struct ContentArea: View {
                 ErrorBanner(text: error, offline: model.usingCachedCatalog) { Task { await model.refresh() } }
                     .padding(.horizontal, 32).padding(.bottom, 12)
             }
-            if model.catalog == nil {
+            if model.selection == .licenses {
+                LicenseView()
+            } else if model.catalog == nil {
                 Spacer()
                 HStack {
                     Spacer()
@@ -176,15 +183,17 @@ private struct ContentArea: View {
                     Text(subtitle).font(.system(size: 14, design: .rounded)).foregroundStyle(Theme.inkSoft)
                 }
                 Spacer()
-                HStack(spacing: 6) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(Theme.inkSoft)
-                    TextField("搜尋作品", text: $model.searchText).textFieldStyle(.plain).frame(width: 170)
+                if model.selection != .licenses {
+                    HStack(spacing: 6) {
+                        Image(systemName: "magnifyingglass").foregroundStyle(Theme.inkSoft)
+                        TextField("搜尋作品", text: $model.searchText).textFieldStyle(.plain).frame(width: 170)
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 7)
+                    .background(Capsule().fill(Color.white))
+                    .overlay(Capsule().stroke(Theme.line))
                 }
-                .padding(.horizontal, 12).padding(.vertical, 7)
-                .background(Capsule().fill(Color.white))
-                .overlay(Capsule().stroke(Theme.line))
             }
-            if model.categories.count > 1 {
+            if model.categories.count > 1 && model.selection != .licenses {
                 HStack(spacing: 8) {
                     CategoryChip(title: "全部", selected: model.category == nil) { model.category = nil }
                     ForEach(model.categories, id: \.self) { c in
@@ -201,6 +210,7 @@ private struct ContentArea: View {
         case .library: return "探索作品"
         case .installed: return "已安裝"
         case .updates: return "可更新"
+        case .licenses: return "兌換碼"
         }
     }
 
@@ -209,6 +219,7 @@ private struct ContentArea: View {
         case .library: return "一鍵下載、安裝與開啟所有 Le 系列創作工具。"
         case .installed: return "這台 Mac 上已經安裝的作品。"
         case .updates: return model.updateCount > 0 ? "有 \(model.updateCount) 個作品有新版本。" : "所有作品都是最新版。"
+        case .licenses: return "管理 Max 版兌換碼，一次解鎖所有作品。"
         }
     }
 
@@ -216,7 +227,7 @@ private struct ContentArea: View {
         switch model.selection {
         case .library: EmptyState(symbol: "magnifyingglass", title: "找不到作品", message: "換個關鍵字試試看。")
         case .installed: EmptyState(symbol: "shippingbox", title: "還沒有安裝任何作品", message: "到「探索作品」挑一個開始吧。")
-        case .updates: EmptyState(symbol: "checkmark.circle", title: "都是最新版", message: "有新版本時會顯示在這裡。")
+        case .updates, .licenses: EmptyState(symbol: "checkmark.circle", title: "都是最新版", message: "有新版本時會顯示在這裡。")
         }
     }
 }
@@ -294,6 +305,7 @@ struct AppCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(app.name).font(.system(size: 19, weight: .bold, design: .rounded)).foregroundStyle(Theme.ink)
+                    if model.licenses.activePayload(for: app.id) != nil { MaxTag() }
                     Text(app.category)
                         .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .foregroundStyle(accent)

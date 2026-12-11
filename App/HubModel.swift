@@ -4,13 +4,14 @@ import Observation
 import HubCore
 
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case library, installed, updates
+    case library, installed, updates, licenses
     var id: String { rawValue }
     var title: String {
         switch self {
         case .library: return "探索作品"
         case .installed: return "已安裝"
         case .updates: return "可更新"
+        case .licenses: return "兌換碼"
         }
     }
     var symbol: String {
@@ -18,6 +19,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         case .library: return "square.grid.2x2"
         case .installed: return "checkmark.seal"
         case .updates: return "arrow.down.circle"
+        case .licenses: return "key"
         }
     }
 }
@@ -52,6 +54,14 @@ final class HubModel {
     var searchText = ""
     var detailAppID: String?
     var alert: HubAlert?
+    let licenses = LicenseCenter()
+    /// 是否需要先同意使用條款（截圖模式略過，除非指定 --show-terms）。
+    var needsTermsAcceptance: Bool
+
+    func acceptTerms() {
+        UserDefaults.standard.set(LegalDoc.termsVersion, forKey: "acceptedTermsVersion")
+        needsTermsAcceptance = false
+    }
 
     private var tasks: [String: Task<Void, Never>] = [:]
     private let systemVersion: String = {
@@ -67,8 +77,11 @@ final class HubModel {
         }
         if let tab = LaunchArgs.value("--tab"), let item = SidebarItem(rawValue: tab) { selection = item }
         detailAppID = LaunchArgs.value("--detail")
+        let accepted = UserDefaults.standard.string(forKey: "acceptedTermsVersion") == LegalDoc.termsVersion
+        let snapshot = LaunchArgs.value("--snapshot") != nil
+        needsTermsAcceptance = CommandLine.arguments.contains("--show-terms") || (!accepted && !snapshot)
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.rescanInstalled() }
+            MainActor.assumeIsolated { self?.rescanInstalled(); self?.licenses.load() }
         }
     }
 
@@ -84,7 +97,7 @@ final class HubModel {
     var visibleApps: [CatalogApp] {
         apps.filter { app in
             switch selection {
-            case .library: break
+            case .library, .licenses: break
             case .installed: if !status(for: app).isInstalled { return false }
             case .updates: if case .updateAvailable = status(for: app) {} else { return false }
             }
@@ -107,6 +120,7 @@ final class HubModel {
         case .library: return apps.count
         case .installed: return apps.filter { status(for: $0).isInstalled }.count
         case .updates: return updateCount
+        case .licenses: return licenses.activeCount
         }
     }
 

@@ -39,7 +39,9 @@ jobs:
           for spec in "1-探索作品|--catalog=$PWD/docs/demo-apps.json" \
                       "2-作品詳細|--catalog=$PWD/docs/demo-apps.json --detail=ledeo" \
                       "3-已安裝空白|--catalog=$PWD/docs/demo-apps.json --tab=installed" \
-                      "4-正式清單|"; do
+                      "4-兌換碼|--catalog=$PWD/docs/demo-apps.json --tab=licenses" \
+                      "5-使用條款|--catalog=$PWD/docs/demo-apps.json --show-terms" \
+                      "6-正式清單|"; do
             name="${spec%%|*}"; args="${spec#*|}"
             open -n -W "$APP" --args $args --snapshot="$PWD/shots/$name.png" &
             pid=$!

@@ -24,6 +24,10 @@ struct LeoHubApp: App {
         }
         .windowResizability(.contentSize)
         .windowStyle(.hiddenTitleBar)
+
+        Window("使用條款與授權", id: "legal") {
+            LegalWindow().fontDesign(.rounded).preferredColorScheme(.light)
+        }
     }
 }
 
@@ -46,6 +50,8 @@ struct HubMenus: Commands {
             }
         }
         CommandGroup(replacing: .help) {
+            Button("使用條款與授權") { openWindow(id: "legal") }
+            Divider()
             Button("第一次開啟作品被擋住怎麼辦？") {
                 model.alert = HubAlert(title: "第一次開啟被擋住",
                                        message: "這些作品沒有 Apple 簽章，第一次開啟時 macOS 可能會阻擋。\n\n請打開「系統設定 → 隱私權與安全性」，往下找到被阻擋的 App，按「強制打開」，之後就能正常開啟。")

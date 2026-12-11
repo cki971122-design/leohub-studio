@@ -1,5 +1,24 @@
 # DEV LOG
 
+## 2026-12-11 — Session 02：第 2 階段兌換碼中心＋使用條款
+
+### 改動摘要
+- 兌換碼中心：側邊欄「兌換碼」，輸入 LCRAFT 兌換碼一次，存到 `~/Library/Application Support/LCRAFT/licenses.json`（`codes` 陣列）。顯示每組碼適用的作品、到期日、狀態（有效／到期／無效），可移除；作品卡片顯示 Max 標籤。
+- LeDeo（ash-video-editor v0.9.0.015）與 LeSten（shengfang-audio v0.0.0.014）改成：自己沒有有效兌換碼時讀這個檔案。兩邊都在 `claude/project-thread-k72kmw` 分支。
+- 法律文件：使用條款、隱私權說明、第三方授權聲明（leohub-releases/legal 與 App/Legal）。第一次開啟（或條款版本改變）要先同意；「說明 → 使用條款與授權」可隨時查看。
+- HubCore 加入 LCRAFT 兌換碼解析（與 LeDeo 相同格式）與 LicenseInspector。
+
+### 修改檔案
+- `Sources/HubCore/LicenseCode.swift`、`Tests/HubCoreTests/LicenseTests.swift`
+- `App/LicenseCenter.swift`、`App/LicenseView.swift`、`App/LegalViews.swift`、`App/Legal/*.md`
+- `App/HubModel.swift`、`App/MainWindow.swift`、`App/LeoHubApp.swift`、`.github/workflows/build.yml`
+
+### 驗證結果
+- 見 GitHub Actions（下一段補記）。
+
+### 尚未完成／未驗證
+- 沒有真正的兌換碼（私鑰只在使用者手上），雲端只能用假簽章測試格式；真實兌換要在 Mac 上測。
+
 ## 2026-12-11 — Session 01：第 1 階段（作品清單、下載安裝、開啟、更新、移除）
 
 ### 改動摘要
