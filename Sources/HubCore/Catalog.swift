@@ -101,8 +101,10 @@ public struct AppRelease: Codable, Equatable, Sendable {
     public var version: String
     /// 發佈日期 YYYY-MM-DD。
     public var date: String?
-    /// .dmg 下載網址。
+    /// .dmg 下載網址。檔案太大時可以改用 parts（依序下載後接起來）。
     public var url: String
+    /// 分割檔的下載網址（依順序）。有填時會忽略 url，下載全部再合併成一個 .dmg。
+    public var parts: [String]?
     /// 檔案大小（bytes）。
     public var size: Int64?
     /// SHA-256（小寫 16 進位）；有填就會在安裝前檢查，避免下載不完整或被竄改。
@@ -112,15 +114,23 @@ public struct AppRelease: Codable, Equatable, Sendable {
     /// 這一版的更新重點。
     public var notes: [String]?
 
-    public init(version: String, date: String? = nil, url: String, size: Int64? = nil, sha256: String? = nil,
+    public init(version: String, date: String? = nil, url: String, parts: [String]? = nil, size: Int64? = nil, sha256: String? = nil,
                 minimumSystem: String? = nil, notes: [String]? = nil) {
-        self.version = version; self.date = date; self.url = url; self.size = size
+        self.version = version; self.date = date; self.url = url; self.parts = parts; self.size = size
         self.sha256 = sha256; self.minimumSystem = minimumSystem; self.notes = notes
     }
 
-    public var downloadURL: URL? {
-        guard let u = URL(string: url), u.scheme == "https" else { return nil }
-        return u
+    public var downloadURL: URL? { downloadURLs?.first }
+
+    /// 要依序下載的網址（只接受 https）；任何一個不合格就回傳 nil。
+    public var downloadURLs: [URL]? {
+        let list = (parts?.isEmpty == false) ? parts! : [url]
+        var out: [URL] = []
+        for s in list {
+            guard let u = URL(string: s), u.scheme == "https" else { return nil }
+            out.append(u)
+        }
+        return out
     }
 }
 

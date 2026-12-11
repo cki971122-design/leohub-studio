@@ -229,7 +229,7 @@ final class HubModel {
 
     func install(_ app: CatalogApp) {
         guard tasks[app.id] == nil else { return }
-        guard let release = app.latest, let url = release.downloadURL else {
+        guard let release = app.latest, let urls = release.downloadURLs else {
             alert = HubAlert(title: "\(app.name) 還不能下載", message: "作品清單沒有正確的下載網址。")
             return
         }
@@ -254,19 +254,32 @@ final class HubModel {
         phases[app.id] = .downloading(received: 0, total: release.size)
         tasks[app.id] = Task { [weak self] in
             let throttle = ProgressThrottle()
-            let downloader = Downloader { received, total in
-                // 每 0.1 秒更新一次畫面就好
-                guard throttle.shouldFire(final: received == total) else { return }
-                Task { @MainActor in
-                    if case .downloading = self?.phases[app.id] {
-                        self?.phases[app.id] = .downloading(received: received, total: total ?? release.size)
-                    }
-                }
-            }
             var dmg: URL?
             do {
-                let file = try await downloader.download(url)
-                dmg = file
+                // 依序下載（分割檔會接成一個 .dmg）
+                var done: Int64 = 0
+                var file: URL?
+                for (i, url) in urls.enumerated() {
+                    let base = done
+                    let downloader = Downloader { received, total in
+                        // 每 0.1 秒更新一次畫面就好
+                        guard throttle.shouldFire(final: received == total) else { return }
+                        Task { @MainActor in
+                            if case .downloading = self?.phases[app.id] {
+                                self?.phases[app.id] = .downloading(received: base + received, total: urls.count > 1 ? release.size : (total ?? release.size))
+                            }
+                        }
+                    }
+                    let part = try await downloader.download(url)
+                    done += (try? FileManager.default.attributesOfItem(atPath: part.path)[.size] as? Int64) ?? 0
+                    if i == 0 { file = part; dmg = part }
+                    else if let file {
+                        try await Task.detached { try Installer.append(part, to: file) }.value
+                        try? FileManager.default.removeItem(at: part)
+                    }
+                    try Task.checkCancellation()
+                }
+                guard let file else { throw HubError.message("下載失敗：沒有收到檔案。") }
                 try Task.checkCancellation()
                 self?.phases[app.id] = .verifying
                 let expected = release.sha256

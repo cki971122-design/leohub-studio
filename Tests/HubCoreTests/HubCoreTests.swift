@@ -88,6 +88,10 @@ struct CatalogTests {
         #expect(AppRelease(version: "1", url: "https://a.com/x.dmg").downloadURL != nil)
         #expect(AppRelease(version: "1", url: "http://a.com/x.dmg").downloadURL == nil)
         #expect(AppRelease(version: "1", url: "file:///tmp/x.dmg").downloadURL == nil)
+        let split = AppRelease(version: "1", url: "https://a.com/x.dmg", parts: ["https://a.com/x.dmg.part00", "https://a.com/x.dmg.part01"])
+        #expect(split.downloadURLs?.map(\.lastPathComponent) == ["x.dmg.part00", "x.dmg.part01"])
+        #expect(AppRelease(version: "1", url: "https://a.com/x.dmg", parts: ["https://a.com/1", "http://a.com/2"]).downloadURLs == nil)
+        #expect(AppRelease(version: "1", url: "https://a.com/x.dmg", parts: []).downloadURLs?.count == 1)
     }
 
     @Test func roundTrip() throws {

@@ -127,6 +127,20 @@ enum Installer {
         return Checksum.hex(hasher.finalize())
     }
 
+    /// 把分割檔接到主檔案後面。
+    static func append(_ part: URL, to file: URL) throws {
+        let out = try FileHandle(forWritingTo: file)
+        defer { try? out.close() }
+        try out.seekToEnd()
+        let input = try FileHandle(forReadingFrom: part)
+        defer { try? input.close() }
+        while true {
+            let chunk = try input.read(upToCount: 8 * 1024 * 1024) ?? Data()
+            if chunk.isEmpty { break }
+            try out.write(contentsOf: chunk)
+        }
+    }
+
     @discardableResult
     static func run(_ tool: String, _ args: [String]) throws -> String {
         let p = Process()
