@@ -9,7 +9,7 @@ enum LegalDoc: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     /// 條款版本：改了使用條款就要改這個，使用者會被要求重新同意。
-    static let termsVersion = "2026-12-11"
+    static let termsVersion = "2026-12-11-2"
 
     var text: String {
         guard let url = Bundle.main.url(forResource: rawValue, withExtension: "md"),
