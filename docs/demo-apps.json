@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "updated": "2026-12-11",
+  "apps": [
+    {
+      "id": "ledeo",
+      "name": "LeDeo Studio",
+      "tagline": "直覺好上手的專業影片剪輯軟體",
+      "description": "全繁體中文的 Mac 影片剪輯軟體。多軌時間軸、轉場、影像效果、調色、字幕與圖形、聲音混音到輸出，一套全部搞定。\n普通版免費使用；輸入 LCRAFT 兌換碼可以解鎖 Max 進階功能。",
+      "category": "影片",
+      "bundleID": "local.ledeostudio.app",
+      "appFileName": "LeDeoStudio.app",
+      "icon": "https://raw.githubusercontent.com/cki971122-design/leohub-releases/main/icons/ledeo.png",
+      "accent": "#C9A25A",
+      "highlights": [
+        "多軌時間軸與 Command 快捷鍵",
+        "27 種轉場、31 種影像效果",
+        "調色工作區、字幕與圖形範本",
+        "Max：多機剪輯、4K／ProRes 輸出"
+      ],
+      "latest": {
+        "version": "0.9.0",
+        "date": "2026-12-11",
+        "url": "https://github.com/cki971122-design/leohub-releases/releases/download/demo/LeDeoStudio-0.9.0-arm64.dmg",
+        "size": 48200000,
+        "minimumSystem": "26.0",
+        "notes": [
+          "示範資料：這一版的更新重點會顯示在這裡"
+        ]
+      }
+    },
+    {
+      "id": "lesten",
+      "name": "LeSten Studio",
+      "tagline": "錄音、編輯到混音一次完成的音訊後製",
+      "description": "全繁體中文的多軌音訊後製軟體。錄音、剪接、效果器、自動化曲線、混音與分軌匯出，錄完的聲音直接在這裡做到好聽。\n普通版免費使用；輸入 LCRAFT 兌換碼可以解鎖 Max 進階功能。",
+      "category": "音訊",
+      "bundleID": "app.lesten.studio",
+      "appFileName": "LeSten Studio.app",
+      "icon": "https://raw.githubusercontent.com/cki971122-design/leohub-releases/main/icons/lesten.png",
+      "accent": "#36C2B4",
+      "highlights": [
+        "多軌錄音、循環 Take、Punch-in",
+        "效果器、預設與自動化曲線",
+        "調音器、標記點、響度標準化",
+        "Max：母帶處理、高規格匯出"
+      ],
+      "latest": null
+    }
+  ]
+}
